@@ -68,6 +68,7 @@ export default function WineryPage({ params }) {
         <Link href="/">Petoskey Wine Region planner</Link> / {v.town}
       </p>
       <h1>{v.name}</h1>
+      <a className="day-anchor" href={"/petoskey-wine/"+"#stop="+v.id}>Plan a day around {v.name} →</a>
       <p>{v.note}</p>
 
       <h2>The basics</h2>
@@ -83,7 +84,7 @@ export default function WineryPage({ params }) {
         <li>Pours: {v.beverages.join(", ")}</li>
         <li>Plan on about {v.dwellMinutes} minutes</li>
         {v.food ? <li>Food: {v.food}</li> : null}
-        {v.phone ? <li>Phone: {v.phone}</li> : null}
+        {v.phone ? <li>Phone: <a href={"tel:"+v.phone.replace(/[^+\d]/g,"")}>{v.phone}</a></li> : null}
         {v.website ? (
           <li>
             Website: <a href={v.website} rel="nofollow noopener">{v.website.replace(/^https?:\/\//, "")}</a>

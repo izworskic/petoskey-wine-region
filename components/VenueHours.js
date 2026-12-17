@@ -2,7 +2,7 @@
 // planner ships in its client bundle is also visible to non-JS crawlers.
 import venues from "@/data/venues.json";
 
-export const HOURS_VERIFIED = "September 18, 2026";
+export const HOURS_VERIFIED = "December 17, 2026 (select updates to the September directory)";
 
 const DAY_ORDER = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const DAY_ABBR = { Monday:"Mon", Tuesday:"Tue", Wednesday:"Wed", Thursday:"Thu", Friday:"Fri", Saturday:"Sat", Sunday:"Sun" };
