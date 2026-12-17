@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import venues from "../data/venues.json" with { type:"json" };
 import origins from "../data/origins.json" with { type:"json" };
 import { editions } from "../lib/afternoons.mjs";
@@ -54,3 +54,6 @@ assert.equal(roomWindow(byId.get("petoskey-farms"),"2026-12-19").callAhead,false
 assert.equal(roomWindow(byId.get("maple-moon"),"2027-01-09"),null);
 assert.ok(roomWindow(byId.get("walloon-lake-winery"),"2026-12-25").callAhead);
 assert.ok(roomWindow(byId.get("walloon-lake-winery"),"2027-03-06").callAhead);
+
+assert.ok(venues.every(v=>!v.note?.includes("&apos;")), "use plain text in venue notes");
+assert.ok(readFileSync(new URL("../app/page.js",import.meta.url),"utf8").includes('href="/michigan-wine-cider-spirits/"'));
