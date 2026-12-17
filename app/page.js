@@ -1,3 +1,4 @@
+import { Masthead } from "@/components/WineEdition";
 import Link from "next/link";
 import venues from "@/data/venues.json";
 import pois from "@/data/pois.json";
@@ -47,15 +48,18 @@ const FAQ = [
 const canonicalProductUrl = "https://chrisizworski.com/petoskey-wine/";
 
 export const metadata = {
-  title: "Petoskey Wineries & Wine Trail Map: Hours, Day Trips",
+  title: "Petoskey Wine Trail Map | 14 Wineries & Day Trips",
   description:
-    "Plan a Petoskey wine day: pick the tasting rooms you want and get a routed loop that respects posted hours, the drive between stops and the stones.",
+    "Map 14 Petoskey Wine Region wineries and plan a two-stop trip near Walloon Lake, Alanson or Charlevoix. Check hours and return time before you go.",
+  robots: { index:true, follow:true, "max-image-preview":"large" },
+  twitter:{card:"summary_large_image",images:[canonicalProductUrl+"images/little-traverse-bay.jpg"]},
   alternates: { canonical: canonicalProductUrl },
   openGraph: {
     title: "Petoskey Wine Region Map and Wine Tour Planner",
     description:
       "Map the 14 Petoskey Wine Region wineries from Walloon Lake to Charlevoix, then route and time a real day.",
-    url: BASE,
+    url: canonicalProductUrl,
+    images: [{ url: canonicalProductUrl+"images/little-traverse-bay.jpg", width:960, height:635, alt:"Little Traverse Bay at Petoskey" }],
     siteName: "Petoskey Wine Region Planner",
     type: "website",
   },
@@ -78,14 +82,15 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemList) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq) }} />
 
-      <PlannerMount />
+      <Masthead edition="pet"><h1>Petoskey Wine Region map and wine tour planner</h1></Masthead>
+      <PlannerMount edition="pet" />
 
       <article className="prose">
-        <h1>Petoskey Wine Region map and wine tour planner</h1>
+
         <section className="petoskey-search-answer" aria-label="Petoskey wine trail search answers">
           <h2>Where should you go wine tasting near Petoskey?</h2>
           <p>For a first visit, concentrate on the <Link href="/walloon-lake-wineries">Petoskey and Walloon Lake winery cluster</Link> rather than trying to cover the whole Tip of the Mitt. The <Link href="/petoskey-wine-region-trail">official trail roster</Link> has 14 wineries spread across several counties; each visit needs driving time, hours and a realistic meal break.</p>
-          <p>Want a day with scenery? Try <Link href="/tunnel-of-trees-wine-tour">Harbor Springs and the Tunnel of Trees</Link>. Heading west? Use the <Link href="/charlevoix-area-wineries">Charlevoix winery corridor</Link>. This wine country specializes in cold-hardy grapes; it is a different tasting experience from <a href="https://tcwine.chrisizworski.com/">Traverse City and Leelanau wine country</a>.</p>
+          <p>Want a day with scenery? Try <Link href="/tunnel-of-trees-wine-tour">Harbor Springs and the Tunnel of Trees</Link>. Heading west? Use the <Link href="/charlevoix-area-wineries">Charlevoix winery corridor</Link>. This wine country specializes in cold-hardy grapes; it is a different tasting experience from <a href="https://tcwine.chrisizworski.com/">Traverse City and Leelanau wine country</a>. Compare the regions in the <a href="/michigan-wine-cider-spirits/">Northern Michigan Wine, Cider &amp; Spirits Field Guide</a>.</p>
           <p><strong>Choose your date and first stop before committing.</strong> Some rooms do not publish dependable weekly hours. The planner identifies posted-hours conflicts and marks unconfirmed stops as call-ahead rather than presenting them as confirmed.</p>
         </section>
         <p>
@@ -104,8 +109,10 @@ export default function Home() {
           quietly dropped.
         </p>
 
-        <WineRegionDecision />
-        <PetoskeyDayLens />
+        <details className="more-days"><summary>Compare regions or plan a three-stop day</summary>
+          <WineRegionDecision />
+          <PetoskeyDayLens />
+        </details>
         <h2>The clusters, and how to think about them</h2>
         <p>
           <strong>Petoskey and Walloon Lake.</strong> The densest group. Walloon Lake Winery,

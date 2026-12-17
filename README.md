@@ -29,11 +29,10 @@ because it does not carry any.
 
 ## Data honesty
 
-`data/venues.json` carries posted hours only where the venue actually publishes a weekly schedule.
-Anything else is `needsHours: true`, which renders as call ahead with a phone number. The planner
-treats those as unknown rather than guessing. As of the September 18 2026 build, 11 of 25 stops publish verifiable hours. Three of those are
-seasonal or narrowed schedules and carry a note saying so, including Crooked Vine's fall window
-and Petoskey Farms' Sunday only listing.
+The dated records in `data/seasonal-hours.json` drive route checks and the day chooser.
+As of December 17, 2026 seven tasting rooms have dated schedules with official links.
+Unlisted, expired or unconfirmed holiday hours require a call. The directory shows
+the weekly schedule alongside seasonal notes. Petoskey Farms closes Sundays.
 
 Coordinates come from each venue's own map embed on petoskey.wine, cross-checked against
 OpenStreetMap and Nominatim. Two candidate stops were dropped rather than given approximate

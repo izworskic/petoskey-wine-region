@@ -20,9 +20,46 @@
   ],
   "dwellMinutes": 45,
   "note": "A third-generation family farm a mile off Walloon Lake, with seven acres of cold-hardy vines on 36 acres. The stacked-cordwood tasting building is built from local wood and looks out over the vineyard. They work the soil organically, and the list runs cold-hardy estate wine, a sparkling peach, and hard ciders.",
-  "hours": {},
-  "openDays": [],
-  "needsHours": true,
+  "hours": {
+   "Monday": {
+    "open": "11:00",
+    "close": "18:00"
+   },
+   "Tuesday": {
+    "open": "11:00",
+    "close": "18:00"
+   },
+   "Wednesday": {
+    "open": "11:00",
+    "close": "18:00"
+   },
+   "Thursday": {
+    "open": "11:00",
+    "close": "18:00"
+   },
+   "Friday": {
+    "open": "11:00",
+    "close": "19:00"
+   },
+   "Saturday": {
+    "open": "11:00",
+    "close": "19:00"
+   },
+   "Sunday": {
+    "open": "12:00",
+    "close": "17:00"
+   }
+  },
+  "openDays": [
+   "Monday",
+   "Tuesday",
+   "Wednesday",
+   "Thursday",
+   "Friday",
+   "Saturday",
+   "Sunday"
+  ],
+  "needsHours": false,
   "address": "3149 Intertown Road, Petoskey, MI 49770",
   "website": "https://www.walloonlakewinery.com/",
   "phone": "(231) 622-8645",
@@ -41,7 +78,10 @@
    "name": "Petoskey Wine Region",
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
-  }
+  },
+  "seasonal": "Contact the winery ahead of time for groups larger than ten.",
+  "hoursChecked": "2026-12-17",
+  "hoursThrough": "2027-02-28"
  },
  {
   "id": "petoskey-farms",
@@ -64,13 +104,38 @@
   "dwellMinutes": 45,
   "note": "A 22-acre estate on Atkins Road east of town with a 60-foot hilltop observation patio and heated covered seating, so it works when the air turns. Marquette and Frontenac Blanc off the estate, wood-fired pizza and a coffee bar alongside.",
   "hours": {
-   "Sunday": {
+   "Monday": {
+    "open": "10:00",
+    "close": "18:00"
+   },
+   "Tuesday": {
+    "open": "10:00",
+    "close": "18:00"
+   },
+   "Wednesday": {
+    "open": "10:00",
+    "close": "18:00"
+   },
+   "Thursday": {
+    "open": "10:00",
+    "close": "18:00"
+   },
+   "Friday": {
+    "open": "10:00",
+    "close": "18:00"
+   },
+   "Saturday": {
     "open": "10:00",
     "close": "18:00"
    }
   },
   "openDays": [
-   "Sunday"
+   "Monday",
+   "Tuesday",
+   "Wednesday",
+   "Thursday",
+   "Friday",
+   "Saturday"
   ],
   "needsHours": false,
   "address": "3720 Atkins Road, Petoskey, MI 49770",
@@ -92,7 +157,9 @@
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
   },
-  "seasonal": "The site currently posts Sunday 10am to 6pm and lists Monday through Saturday as closed. That is a narrow off-season schedule, so call before driving out on any other day."
+  "seasonal": "Closed Sunday. Check holiday changes and pizza service with the farm.",
+  "hoursChecked": "2026-12-17",
+  "hoursThrough": "2027-02-28"
  },
  {
   "id": "maple-moon",
@@ -112,10 +179,27 @@
    "kid-friendly"
   ],
   "dwellMinutes": 40,
-  "note": "America&apos;s first maple winery, and a working sugarbush. Fermented maple wine, maple cider and syrup, free production tours, and wineshoeing excursions once there is snow on the ground. About as Northern Michigan as a tasting stop gets.",
-  "hours": {},
-  "openDays": [],
-  "needsHours": true,
+  "note": "America’s first maple winery, and a working sugarbush. Fermented maple wine, maple cider and syrup, free production tours, and wineshoeing excursions once there is snow on the ground. About as Northern Michigan as a tasting stop gets.",
+  "hours": {
+   "Monday": {
+    "open": "12:00",
+    "close": "17:00"
+   },
+   "Friday": {
+    "open": "12:00",
+    "close": "17:00"
+   },
+   "Saturday": {
+    "open": "12:00",
+    "close": "17:00"
+   }
+  },
+  "openDays": [
+   "Monday",
+   "Friday",
+   "Saturday"
+  ],
+  "needsHours": false,
   "address": "4454 Atkins Road, Petoskey, MI 49770",
   "website": "https://www.mmsyrup.com/",
   "phone": "(231) 487-9058",
@@ -134,7 +218,10 @@
    "name": "Petoskey Wine Region",
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
-  }
+  },
+  "seasonal": "November and December hours shown. Closed January through April. May through October, Monday to Saturday 11am to 6pm.",
+  "hoursChecked": "2026-12-17",
+  "hoursThrough": "2027-10-31"
  },
  {
   "id": "mackinaw-trail",
@@ -157,31 +244,31 @@
    "kid-friendly"
   ],
   "dwellMinutes": 50,
-  "note": "The Stabile family&apos;s 30-acre estate on US-131 south of town, with a Tuscan patio and a bistro. Estate wine, hybrid reds, craft beer and hard cider, and it took more than 50 medals in its first year in Petoskey.",
+  "note": "The Stabile family’s 30-acre estate on US-131 south of town, with a Tuscan patio and a bistro. Estate wine, hybrid reds, craft beer and hard cider, and it took more than 50 medals in its first year in Petoskey.",
   "hours": {
    "Monday": {
     "open": "11:00",
-    "close": "19:00"
+    "close": "18:00"
    },
    "Tuesday": {
     "open": "11:00",
-    "close": "19:00"
+    "close": "18:00"
    },
    "Wednesday": {
     "open": "11:00",
-    "close": "19:00"
+    "close": "18:00"
    },
    "Thursday": {
     "open": "11:00",
-    "close": "19:00"
+    "close": "18:00"
    },
    "Friday": {
-    "open": "10:00",
-    "close": "19:00"
+    "open": "11:00",
+    "close": "18:00"
    },
    "Saturday": {
-    "open": "10:00",
-    "close": "19:00"
+    "open": "11:00",
+    "close": "18:00"
    },
    "Sunday": {
     "open": "12:00",
@@ -199,7 +286,7 @@
   ],
   "needsHours": false,
   "address": "3423 US-131, Petoskey, MI 49770",
-  "website": "https://www.mackinawtrailwinery.com/",
+  "website": "https://mackinawtrailwinery.com/petoskey-tasting-room/",
   "phone": "(231) 487-1910",
   "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=45.327831%2C-84.96159&travelmode=driving",
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=45.327831%2C-84.96159",
@@ -217,7 +304,9 @@
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
   },
-  "seasonal": "These are the Petoskey tasting room hours. The winery also runs a separate Mackinaw City room on different hours. The site prints Monday through Thursday as 11am to 7am, which is a typo for 7pm."
+  "seasonal": "These hours are for the Petoskey room on US 131.",
+  "hoursChecked": "2026-12-17",
+  "hoursThrough": "2027-02-28"
  },
  {
   "id": "boyne-valley-vineyards",
@@ -240,47 +329,10 @@
    "kid-friendly"
   ],
   "dwellMinutes": 45,
-  "note": "Mary Ann Mahaney&apos;s place on US-131 between Walloon Lake and Boyne Falls. Cold-climate wine, hard cider and mead, tastings up in an elevated treehouse, heated igloos once it turns, and live music most weekends.",
-  "hours": {
-   "Monday": {
-    "open": "11:00",
-    "close": "19:00"
-   },
-   "Tuesday": {
-    "open": "11:00",
-    "close": "19:00"
-   },
-   "Wednesday": {
-    "open": "11:00",
-    "close": "19:00"
-   },
-   "Thursday": {
-    "open": "11:00",
-    "close": "19:00"
-   },
-   "Friday": {
-    "open": "11:00",
-    "close": "19:30"
-   },
-   "Saturday": {
-    "open": "11:00",
-    "close": "19:00"
-   },
-   "Sunday": {
-    "open": "12:00",
-    "close": "17:00"
-   }
-  },
-  "openDays": [
-   "Monday",
-   "Tuesday",
-   "Wednesday",
-   "Thursday",
-   "Friday",
-   "Saturday",
-   "Sunday"
-  ],
-  "needsHours": false,
+  "note": "Mary Ann Mahaney’s place on US-131 between Walloon Lake and Boyne Falls. Cold-climate wine, hard cider and mead, tastings up in an elevated treehouse, heated igloos once it turns, and live music most weekends.",
+  "hours": {},
+  "openDays": [],
+  "needsHours": true,
   "address": "05325 US-131 South, Petoskey, MI 49770",
   "website": "https://boynevalleyvineyards.com/",
   "phone": "(231) 373-2090",
@@ -300,7 +352,8 @@
    "name": "Petoskey Wine Region",
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
-  }
+  },
+  "seasonal": "Check event dates before a tasting. On Saturdays and during live music the winery offers glasses instead of flights. Call ahead on Fridays."
  },
  {
   "id": "resort-pike",
@@ -366,7 +419,7 @@
    "private-tastings"
   ],
   "dwellMinutes": 60,
-  "note": "John and Vickie Wysokinski&apos;s 195-acre shared farm campus, and the one stop on the trail pouring all four: estate wine, craft beer, grappa and cider, plus custom s&apos;mores. Firepits, bocce, and pet-friendly igloos in winter. Reservations are a good idea for the igloos.",
+  "note": "John and Vickie Wysokinski’s 195-acre shared farm campus, and the one stop on the trail pouring all four: estate wine, craft beer, grappa and cider, plus custom s’mores. Firepits, bocce, and pet-friendly igloos in winter. Reservations are a good idea for the igloos.",
   "hours": {},
   "openDays": [],
   "needsHours": true,
@@ -430,7 +483,7 @@
   ],
   "needsHours": false,
   "address": "8370 Lakeview Road, Alanson, MI 49706",
-  "website": "https://crookedvinewine.com/",
+  "website": "https://crookedvinewine.com/contact/",
   "phone": "(231) 203-4790",
   "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=45.429022%2C-84.775235&travelmode=driving",
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=45.429022%2C-84.775235",
@@ -447,7 +500,9 @@
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
   },
-  "seasonal": "Seasonal. Fall, September 1 to October 31, is Friday through Sunday 12pm to 5pm. Summer, June 1 to August 31, is Tuesday through Sunday. Winter and spring are not posted, so call."
+  "seasonal": "Winter hours shown. Noon to 5pm Thursday through Sunday in May, September and October, Tuesday through Sunday June through August.",
+  "hoursChecked": "2026-12-17",
+  "hoursThrough": "2027-10-31"
  },
  {
   "id": "seasons-of-the-north",
@@ -499,7 +554,7 @@
   ],
   "needsHours": false,
   "address": "9090 M-68, Alanson, MI 49706",
-  "website": "http://www.seasonsofthenorth.com/",
+  "website": "https://www.seasonsofthenorth.com/contact",
   "phone": "(231) 548-1280",
   "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=45.406319%2C-84.673413&travelmode=driving",
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=45.406319%2C-84.673413",
@@ -516,7 +571,10 @@
    "name": "Petoskey Wine Region",
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
-  }
+  },
+  "seasonal": "Winter hours shown. June through October, Monday to Saturday 11am to 7pm and Sunday noon to 5pm.",
+  "hoursChecked": "2026-12-17",
+  "hoursThrough": "2027-10-31"
  },
  {
   "id": "spare-key",
@@ -537,25 +595,17 @@
   "dwellMinutes": 40,
   "note": "On Upper Bay Shore Road between Petoskey and Charlevoix, the natural hinge stop if you are running the whole shoreline in one day. Everything is estate grown and bottled, there is a covered porch, and dogs are welcome inside as well as out. Closed Mondays.",
   "hours": {
-   "Tuesday": {
-    "open": "13:00",
-    "close": "18:00"
-   },
-   "Wednesday": {
-    "open": "13:00",
-    "close": "18:00"
-   },
    "Thursday": {
     "open": "13:00",
-    "close": "18:00"
+    "close": "17:00"
    },
    "Friday": {
-    "open": "12:00",
-    "close": "18:00"
+    "open": "13:00",
+    "close": "17:00"
    },
    "Saturday": {
-    "open": "11:00",
-    "close": "19:00"
+    "open": "12:00",
+    "close": "18:00"
    },
    "Sunday": {
     "open": "12:00",
@@ -563,8 +613,6 @@
    }
   },
   "openDays": [
-   "Tuesday",
-   "Wednesday",
    "Thursday",
    "Friday",
    "Saturday",
@@ -572,7 +620,7 @@
   ],
   "needsHours": false,
   "address": "06872 Upper Bay Shore Road, Charlevoix, MI 49720",
-  "website": "http://www.sparekeywinery.com/",
+  "website": "https://www.sparekeywinery.com/",
   "phone": "(231) 237-4785",
   "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=45.349711%2C-85.117667&travelmode=driving",
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=45.349711%2C-85.117667",
@@ -587,7 +635,10 @@
    "name": "Petoskey Wine Region",
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
-  }
+  },
+  "seasonal": "Winter hours only. Ask the winery for other dates.",
+  "hoursChecked": "2026-12-17",
+  "hoursThrough": "2027-02-28"
  },
  {
   "id": "blu-dot",
@@ -606,46 +657,9 @@
   ],
   "dwellMinutes": 40,
   "note": "A farm vineyard on Boyne City Road outside Charlevoix where the tasting room is a converted vintage Airstream. Small-batch wine and wine slushies, open in season from May through October, and reachable off the regional bike path if you would rather ride than drive.",
-  "hours": {
-   "Monday": {
-    "open": "12:00",
-    "close": "19:00"
-   },
-   "Tuesday": {
-    "open": "12:00",
-    "close": "19:00"
-   },
-   "Wednesday": {
-    "open": "12:00",
-    "close": "19:00"
-   },
-   "Thursday": {
-    "open": "12:00",
-    "close": "19:00"
-   },
-   "Friday": {
-    "open": "12:00",
-    "close": "19:00"
-   },
-   "Saturday": {
-    "open": "12:00",
-    "close": "19:00"
-   },
-   "Sunday": {
-    "open": "12:00",
-    "close": "19:00"
-   }
-  },
-  "openDays": [
-   "Monday",
-   "Tuesday",
-   "Wednesday",
-   "Thursday",
-   "Friday",
-   "Saturday",
-   "Sunday"
-  ],
-  "needsHours": false,
+  "hours": {},
+  "openDays": [],
+  "needsHours": true,
   "address": "11399 Boyne City Road, Charlevoix, MI 49720",
   "website": "https://www.bludotwine.com",
   "phone": "(231) 622-3753",
@@ -664,7 +678,7 @@
    "url": "https://petoskey.wine/",
    "verifiedAt": "2026-09-18"
   },
-  "seasonal": "Open in season, May through October"
+  "seasonal": "The visit page lists a limited monthly schedule. Check this date with the vineyard."
  },
  {
   "id": "royal-farms",
@@ -878,36 +892,9 @@
   ],
   "dwellMinutes": 75,
   "note": "A working farm on M-119 just up from Harbor Springs at the start of the Tunnel of Trees, with a winery, a brewery and a farm-to-table cafe. A trout pond, squash rockets and a Yappy Hour for dogs mean it holds a family longer than any other stop in the region.",
-  "hours": {
-   "Wednesday": {
-    "open": "12:00",
-    "close": "20:00"
-   },
-   "Thursday": {
-    "open": "12:00",
-    "close": "20:00"
-   },
-   "Friday": {
-    "open": "12:00",
-    "close": "20:00"
-   },
-   "Saturday": {
-    "open": "12:00",
-    "close": "20:00"
-   },
-   "Sunday": {
-    "open": "12:00",
-    "close": "18:00"
-   }
-  },
-  "openDays": [
-   "Wednesday",
-   "Thursday",
-   "Friday",
-   "Saturday",
-   "Sunday"
-  ],
-  "needsHours": false,
+  "hours": {},
+  "openDays": [],
+  "needsHours": true,
   "address": "5699 S Lake Shore Drive, Harbor Springs, MI 49740",
   "website": "https://www.pondhill.com/",
   "phone": "(231) 526-3276",
@@ -923,7 +910,7 @@
    "hard cider"
   ],
   "officialTrail": null,
-  "seasonal": "Hours shift by season and during fall fest weekends"
+  "seasonal": "The farm lists different hours for brunch and other services. Confirm tasting times before leaving."
  },
  {
   "id": "1918-cellars",
@@ -1087,7 +1074,7 @@
    "tasting-experience"
   ],
   "dwellMinutes": 50,
-  "note": "Chad Munger&apos;s Bay Harbor room, in the village between Petoskey and Charlevoix. Rosen Rye whiskey is the one they are known for, alongside bourbon, gin, a strawberry rhubarb vodka and cherry liqueur. Heated patio, whiskey blending sessions, trivia nights.",
+  "note": "Chad Munger’s Bay Harbor room, in the village between Petoskey and Charlevoix. Rosen Rye whiskey is the one they are known for, alongside bourbon, gin, a strawberry rhubarb vodka and cherry liqueur. Heated patio, whiskey blending sessions, trivia nights.",
   "hours": {},
   "openDays": [],
   "needsHours": true,
@@ -1161,7 +1148,7 @@
    "cocktail-lounge"
   ],
   "dwellMinutes": 45,
-  "note": "The Kazanowski twins&apos; downtown cocktail lounge on Howard Street, a few doors from the rest of the Gaslight District stops. Award-winning gin, vodka, rum and whiskey, a seasonal cocktail list, and dogs allowed inside.",
+  "note": "The Kazanowski twins’ downtown cocktail lounge on Howard Street, a few doors from the rest of the Gaslight District stops. Award-winning gin, vodka, rum and whiskey, a seasonal cocktail list, and dogs allowed inside.",
   "hours": {},
   "openDays": [],
   "needsHours": true,
@@ -1237,7 +1224,7 @@
    "historic-building"
   ],
   "dwellMinutes": 55,
-  "note": "Mike Castiglione&apos;s brewery in the 1899 railroad office in Boyne City, 30-odd taps leaning German, house-smoked barbecue out of the kitchen, a dog-friendly patio and live music. The map pin is placed off Park Street at block level rather than a verified rooftop.",
+  "note": "Mike Castiglione’s brewery in the 1899 railroad office in Boyne City, 30-odd taps leaning German, house-smoked barbecue out of the kitchen, a dog-friendly patio and live music. The map pin is placed off Park Street at block level rather than a verified rooftop.",
   "hours": {},
   "openDays": [],
   "needsHours": true,

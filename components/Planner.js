@@ -1,6 +1,9 @@
 "use client";
 import { useEffect } from "react";
+import { roomWindow, planningLeg, usableRoad } from "@/lib/field-time.mjs";
+import { addDays, nowInMichigan as michiganClock } from "@/lib/open-hours.mjs";
 import L from "leaflet";
+import { addShoreline } from "@/lib/shoreline";
 import "leaflet/dist/leaflet.css";
 import venuesData from "@/data/venues.json";
 import poisData from "@/data/pois.json";
@@ -23,6 +26,7 @@ import {
 
 export default function Planner({
   preset = {},
+  onReady,
   embedded = false,
   title = "Petoskey Wine Region Map",
   description = "Map the wineries of the Petoskey Wine Region from Walloon Lake to Harbor Springs and Charlevoix, pick the stops you want, then route the day on real roads against posted hours.",
@@ -47,7 +51,7 @@ export default function Planner({
 
     function miles(a,b){ const R=3958.8,r=Math.PI/180; const dLat=(b.lat-a.lat)*r,dLng=(b.lng-a.lng)*r,la1=a.lat*r,la2=b.lat*r;
       const h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLng/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
-    const legMin = (a,b) => Math.round(miles(a,b)*2.108);
+    const legMin = planningLeg;
     function toMin(s){ if(!s) return null; if(s==="24:00") return 1440; const [h,m]=s.split(":").map(Number); return h*60+m; }
     function pretty(min){ if(min>=1440) return "midnight"; let h=Math.floor(min/60),m=min%60,ap=h>=12?"PM":"AM",hh=h%12; if(hh===0)hh=12; return `${hh}:${String(m).padStart(2,"0")} ${ap}`; }
     function dayName(s){ return DAYS[new Date(s+"T12:00:00").getDay()]; }
@@ -63,9 +67,7 @@ export default function Planner({
     }
     function windowFor(v,day,date){
       if(!availableOnDate(v,date)) return null;
-      if(v.needsHours) return {open:660,close:1080,callAhead:true};
-      const h=v.hours[day]; if(!h||h.closed) return null;
-      return {open:toMin(h.open),close:toMin(h.close),callAhead:false};
+      return roomWindow(v,date);
     }
     const isOpen = (v,day,date) => windowFor(v,day,date)!==null;
     const coords = (id) => { const v=byId(id); return {lat:v.lat,lng:v.lng}; };
@@ -78,7 +80,9 @@ export default function Planner({
         : embedded
           ? "embedded_map"
           : "winery_map_home";
-    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Detroit" }).format(new Date());
+    const local = michiganClock();
+    const today = local.minutes>=17*60 ? addDays(local.iso,1) : local.iso;
+    let routeGeneration=0, routePending=false;
     const winePlanOptions = {
       validOrigins: Object.keys(ORIGINS),
       validIds: ALL.map((v)=>v.id),
@@ -118,6 +122,7 @@ export default function Planner({
     }
 
     function applyWinePlan(plan){
+      routeGeneration++;routePending=false;
       const clean = normalizeWinePlan(plan, winePlanOptions);
       if(!clean) return false;
       state.origin = clean.origin;
@@ -370,10 +375,10 @@ export default function Planner({
     async function fetchRoute(orderedIds){
       const pts = [[originPt().lng,originPt().lat], ...orderedIds.map((id)=>{ const c=coords(id); return [c.lng,c.lat]; }), [originPt().lng,originPt().lat]];
       try{
-        const r = await fetch("/api/petoskey-route",{ method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({coordinates:pts}) });
+        const r = await fetch("/api/petoskey-route",{ method:"POST", headers:{"Content-Type":"application/json"}, signal:AbortSignal.timeout(11000), body:JSON.stringify({coordinates:pts}) });
         if(!r.ok) return null;
         const j = await r.json();
-        return j && j.ok ? j : null;
+        return usableRoad(j,orderedIds.length) ? j : null;
       }catch(e){ return null; }
     }
 
@@ -385,10 +390,10 @@ export default function Planner({
       for(let i=0;i<order.length;i++){
         const id=order[i], v=byId(id);
         let drive;
-        if(legDur){ pending += Math.round(legDur[i]); drive = pending; }
+        if(legDur){ pending += Math.ceil(legDur[i])+6; drive = pending; }
         else { drive = legMin(prev, coords(id)); }
-        if(!lunchDone && clock>=12*60+30 && fits.length){ lunch={time:clock, beforeId:id}; clock+=45; lunchDone=true; }
-        let arrive = clock + drive;
+        const breakDue=!lunchDone && clock>=750 && fits.length;
+        let arrive = clock + (breakDue?45:0) + drive;
         const w = windowFor(v,day,state.date);
         if(!w){ conflicts.push({id,reason:"closed that day"}); continue; }
         if(arrive < w.open) arrive = w.open;
@@ -396,11 +401,12 @@ export default function Planner({
         if(arrive >= w.close || arrive+dwell > w.close-(v.isPoi?5:15)){ conflicts.push({id,reason:`closes ${pretty(w.close)}`}); continue; }
         const depart = arrive + dwell;
         if(budget && depart > budget){ overflow.push({id, arrive, depart}); continue; }
+        if(breakDue){lunch={time:clock,beforeId:id};lunchDone=true;}
         fits.push({id, drive, arrive, depart, callAhead:w.callAhead, close:w.close, isPoi:!!v.isPoi});
         clock = depart; prev = coords(id); if(legDur) pending=0;
       }
       let returnLeg;
-      if(legDur){ returnLeg = fits.length ? (pending + Math.round(legDur[order.length])) : 0; }
+      if(legDur){ returnLeg = fits.length ? (pending + Math.ceil(legDur[order.length])) : 0; }
       else { returnLeg = fits.length ? legMin(prev, originPt()) : 0; }
       const driveTotal = fits.reduce((s,x)=>s+x.drive,0) + returnLeg;
       const tasteTotal = fits.filter((x)=>!x.isPoi).reduce((s,x)=>s+(x.depart-x.arrive),0);
@@ -412,14 +418,41 @@ export default function Planner({
     async function buildDay(){
       readBuildControls();
       if(!state.selected.length) return;
-      const ordered = twoOpt(state.selected);
+      const request=++routeGeneration;
+      const snapshot=JSON.stringify(currentWinePlan());
+      routePending=true;state.scheduled=null;state.mode="day";renderPanel();drawMap();
+      const ordered = state.selected.length===2 ? [...state.selected] : twoOpt(state.selected);
       const route = await fetchRoute(ordered);
+      if(request!==routeGeneration || snapshot!==JSON.stringify(currentWinePlan()) || state.mode!=="day")return;
+      routePending=false;
       let legDur=null, geometry=null;
       if(route && route.legs && route.legs.length === ordered.length+1){
         legDur = route.legs.map((l)=>l.durationMin);
         geometry = route.geometry;
       }
-      state.scheduled = schedule(ordered, legDur);
+      let scheduled = schedule(ordered, legDur);
+      // A polyline through rejected stops is not the timed itinerary.
+      {
+        const droppedConflicts=[...scheduled.conflicts], droppedOverflow=[...scheduled.overflow];
+        let fitting=scheduled.fits.map(x=>x.id);
+        // The original return leg may include a rejected stop. First recalculate the
+        // retained itinerary, then check its deadline; never drop a valid stop using
+        // a drive time through a venue that is no longer in the plan.
+        const unique=(rows)=>[...new Map(rows.map(x=>[x.id,x])).values()];
+        if(fitting.length!==ordered.length){
+          geometry=null; scheduled=schedule(fitting,null);
+          droppedConflicts.push(...scheduled.conflicts); droppedOverflow.push(...scheduled.overflow);
+        }
+        while(state.doneBy && scheduled.fits.length && scheduled.endTime+scheduled.returnLeg>toMin(state.doneBy)){
+          fitting=scheduled.fits.map(x=>x.id);
+          droppedOverflow.push({id:fitting.pop()});
+          geometry=null; scheduled=schedule(fitting,null);
+          droppedConflicts.push(...scheduled.conflicts); droppedOverflow.push(...scheduled.overflow);
+        }
+        scheduled.conflicts=unique(droppedConflicts);
+        scheduled.overflow=unique(droppedOverflow);
+      }
+      state.scheduled=scheduled;
       state.scheduled.geometry = geometry;
       state.scheduled.routed = !!geometry;
       const builtPlan=currentWinePlan();
@@ -433,7 +466,7 @@ export default function Planner({
       });
       state.mode = "day"; renderPanel(); drawMap(); renderMyWineDay();
     }
-    function removeAndRebuild(id){ state.selected = state.selected.filter((x)=>x!==id); if(state.selected.length) buildDay(); else { state.mode="choose"; renderPanel(); drawMap(); } }
+    function removeAndRebuild(id){ routeGeneration++;routePending=false;state.selected = state.selected.filter((x)=>x!==id); if(state.selected.length) buildDay(); else { state.mode="choose"; renderPanel(); drawMap(); } }
 
     function readBuildControls(){
       state.start = document.getElementById("timeInput").value || state.start;
@@ -459,6 +492,7 @@ export default function Planner({
       // proof it is authorized: the migrated build returned watermarked tiles.
       const roads = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: osmAttribution, maxZoom: 19 });
       const minimal = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: osmAttribution, maxZoom: 19, className: "map-tiles-minimal" });
+      if(onReady)addShoreline(map,[roads,minimal],document.getElementById("tileWarning") || document.getElementById("leeTileStatus"));
       roads.addTo(map);
       L.control.layers({ "Roads": roads, "Minimal": minimal }, null, { position:"topright" }).addTo(map);
       L.polyline([[45.0,-85.42],[45.0,-84.62]],{color:"#23241F",weight:1,opacity:0.28,dashArray:"2 6",interactive:false}).addTo(map);
@@ -476,14 +510,14 @@ export default function Planner({
       const inSel = state.selected.includes(v.id);
       const btn = `<button class="pop-add ${inSel?'on':''}" data-toggle="${v.id}">${inSel?"✓ In your day · remove":"Add to day"}</button>`;
       if(v.isPoi){
-        const hrs = extra || (v.needsHours?"":(w?(w.open===420?"Open daily":`Open, closes ${pretty(w.close)}`):"Closed today"));
+        const hrs = extra || (v.needsHours?"":(w?(w.open===420?"Open daily":`Open, closes ${pretty(w.close)}`):"Closed on selected date"));
         return `<div class="pop"><strong>${v.name}</strong>
           <span class="pop-sub"><span class="kindtag">${POI_KIND_LABEL[v.kind]}</span> ${v.town}</span>
           <span class="pop-line">About ${v.dwellMinutes} min${v.fee?` · ${v.fee}`:""}</span>
           ${hrs?`<span class="pop-hrs">${hrs}</span>`:""}
           <span class="pop-note">${v.note}</span>${btn}</div>`;
       }
-      const hrs = extra || (v.needsHours ? "Hours vary, call ahead" : (w?`Open today, closes ${pretty(w.close)}`:"Closed today"));
+      const hrs = extra || (w?.callAhead ? "Hours vary, call ahead" : (w?`Posted until ${pretty(w.close)}`:"Closed on selected date"));
       const tags = v.tags.slice(0,5).map((t)=>`<span class="ptag ${state.styles.has(t)?'match':''}">${prettyTag(t)}</span>`).join("");
       const trail = v.officialTrail ? `<span class="pop-trail">Current ${v.officialTrail.name} member</span>` : "";
       const guide = v.category==="winery" ? `<a class="pop-guide" href="/petoskey-wine/winery/${v.id}/">Full winery guide</a>` : "";
@@ -572,16 +606,16 @@ export default function Planner({
     function candRow(v, sel){
       if(v.isPoi){
         const fee = v.fee ? ` · ${v.fee}` : "";
-        return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}"><span class="box poi">${sel?"✓":""}</span>
+        return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}" role="button" tabindex="0" aria-pressed="${sel}"><span class="box poi">${sel?"✓":""}</span>
           <span class="cand-body"><span class="cand-name">${v.name}</span>
           <span class="cand-sub"><span class="kindtag">${POI_KIND_LABEL[v.kind]}</span> ${v.town} · about ${v.dwellMinutes} min${fee}</span>
           <span class="cand-note">${v.note}</span></span></div>`;
       }
       const day=dayName(state.date), w=windowFor(v,day,state.date);
-      const hrs = v.needsHours ? "call ahead" : `closes ${pretty(w.close)}`;
+      const hrs = !w ? "closed on this date" : w.callAhead ? "call ahead" : `closes ${pretty(w.close)}`;
       const trailTag = v.officialTrail ? '<span class="tag official">Official trail</span>' : "";
       const tags = v.tags.map((t)=>`<span class="tag ${state.styles.has(t)?'match':''}">${prettyTag(t)}</span>`).slice(0,4).join("");
-      return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}"><span class="box">${sel?"✓":""}</span>
+      return `<div class="cand ${sel?'sel':''}" data-toggle="${v.id}" role="button" tabindex="0" aria-pressed="${sel}"><span class="box">${sel?"✓":""}</span>
         <span class="cand-body"><span class="cand-name">${v.name}</span>
         <span class="cand-sub">${v.town} · ${v.beverages.map((b)=>`<span class="bev bev-${b}">${BEV_LABEL[b]}</span>`).join("")} · ${hrs}</span>
         <span class="cand-tags">${trailTag}${tags}</span></span></div>`;
@@ -633,6 +667,7 @@ export default function Planner({
     function renderDay(){
       const plan = document.getElementById("plan"), s = state.scheduled;
       let html = `<button id="backBtn" class="back">← Edit stops</button>`;
+      if(routePending){plan.innerHTML=html+'<p role="status">Checking roads and tasting hours…</p>';return;}
       if(!s || !s.fits.length){
         html += `<div class="empty"><p class="warn">None of your stops fit on ${dayName(state.date)} from ${pretty(toMin(state.start))}.</p>`;
         if(s && s.conflicts.length) html += `<p>Closed when you'd arrive: ${s.conflicts.map((c)=>byId(c.id).name).join(", ")}.</p>`;
@@ -648,11 +683,13 @@ export default function Planner({
           <span class="dot-sep">·</span> ${fmtDur(s.tasteTotal+(s.lunch?45:0))} tasting & food
           <span class="dot-sep">·</span> ${fmtDur(s.driveTotal)} driving</div>
         <div class="sum-sub">Start ${pretty(toMin(state.start))} from ${state.origin} · back by about ${pretty(homeBy)}${nSights?` · ${nSights} stop${nSights>1?'s':''} on foot`:""}${s.routed?"":" · drive times estimated"}</div>
+        <div class="loop-actions"><a class="open-maps" href="${gmapsLoop(s)}" target="_blank" rel="noopener">Loop in Google Maps</a>
+        <a href="#map">See on map ↑</a></div>
       </div>`;
       html += responsibleNote(s, nDrinks, nSights);
       html += `<ol class="stops">`;
       s.fits.forEach((x,i)=>{ const v=byId(x.id);
-        if(s.lunch && s.lunch.beforeId===x.id) html += `<li class="lunch"><span>Lunch / food stop</span><span class="lunch-time">around ${pretty(s.lunch.time)}</span></li>`;
+        if(s.lunch && s.lunch.beforeId===x.id) html += `<li class="lunch"><span>Meal break · choose a restaurant</span><span class="lunch-time">around ${pretty(s.lunch.time)}</span></li>`;
         html += `<li class="leg">${x.drive} min drive</li>`;
         if(v.isPoi){
           html += `<li class="stop poi" data-row="${v.id}">
@@ -674,7 +711,7 @@ export default function Planner({
               <div class="stop-meta">${v.town} · ${v.beverages.map((b)=>`<span class="bev bev-${b}">${BEV_LABEL[b]}</span>`).join("")}</div>
               <div class="stop-tags">${tags}</div>
               <div class="stop-note">${v.note}</div>
-              <div class="stop-hrs ${x.callAhead?'call':''}">${x.callAhead?"Hours vary, call ahead":`Open, closes ${pretty(x.close)}`}</div>
+              <div class="stop-hrs ${x.callAhead?'call':''}">${x.callAhead?"Hours vary, call ahead":`Posted until ${pretty(x.close)}`}</div>
               <div class="stop-actions"><a class="act go" href="${v.directionsUrl}" target="_blank" rel="noopener">Navigate</a>
                 ${v.website?`<a class="act" href="${v.website}" target="_blank" rel="noopener">Website</a>`:""}
                 <button class="act danger" data-remove="${v.id}">Remove</button></div></div></li>`;
@@ -691,17 +728,13 @@ export default function Planner({
       if(s.conflicts.length) html += `<div class="dropped"><strong>Closed when you'd arrive:</strong> ${s.conflicts.map((c)=>`${byId(c.id).name} (${c.reason})`).join(", ")}.</div>`;
       if(s.overflow.length) html += `<div class="dropped"><strong>Past your ${pretty(toMin(state.doneBy))} finish:</strong> ${s.overflow.map((c)=>byId(c.id).name).join(", ")}. Extend your finish time or drop an earlier stop.</div>`;
       html += `<div class="plan-foot">
-        <a class="open-maps" href="${gmapsLoop(s)}" target="_blank" rel="noopener">Open whole loop in Google Maps</a>
         <button class="ghost" id="sharePlanBtn">Share exact plan</button>
         <button class="ghost" id="savePlanBtn">Save to My Wine Day</button>
         <button class="ghost" id="shareBtn">Copy summary</button></div>`;
       plan.innerHTML = html;
     }
     function responsibleNote(s, nDrinks, nSights){
-      const wt = s.fits.filter((x)=>!x.isPoi).reduce((a,x)=>{ const v=byId(x.id); return a+(v.category==="brewery"?1.3:(v.category==="distillery"?1.4:1.0)); },0);
-      if(state.dd) return `<div class="note calm">Designated driver set. A midday food break is built in${nSights?" and you've got a stop on foot":""}. Enjoy the day.</div>`;
-      if(nDrinks>=4 || wt>=4) return `<div class="note">A full day. ${nSights?"Good call adding a stop on foot. ":""}A food stop is built in; keep water between stops and pace the pours. Sort the driver out before you set off.</div>`;
-      return `<div class="note soft">A food stop is built in. ${nSights?"Nice mix of tasting and time outside.":"Pace yourself with water between stops."}</div>`;
+      return `<div class="note ${state.dd?"calm":"soft"}">${state.dd?"Designated driver set.":"Arrange a sober driver before tasting."} ${s.lunch?"We set aside 45 minutes for a meal. Check kitchen hours before leaving.":"Plan food separately. This loop has no meal break."} Pace tastings and drink water.</div>`;
     }
     function gmapsLoop(s){ const o=`${originPt().lat},${originPt().lng}`; const pts=s.fits.map((x)=>`${coords(x.id).lat},${coords(x.id).lng}`); const way=pts.map(encodeURIComponent).join("|");
       let u=`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o)}&destination=${encodeURIComponent(o)}&travelmode=driving`; if(way) u+=`&waypoints=${way}`; return u; }
@@ -757,7 +790,7 @@ export default function Planner({
       document.getElementById("dateInput").onchange=(e)=>{ state.date=e.target.value||state.date; if(state.mode==="day") buildDay(); else refreshChoose(); };
       document.getElementById("timeInput").onchange=(e)=>{ state.start=e.target.value||state.start; if(state.mode==="day") buildDay(); };
       document.getElementById("doneByInput").onchange=(e)=>{ state.doneBy=e.target.value; if(state.mode==="day") buildDay(); };
-      document.getElementById("ddToggle").onchange=(e)=>{ state.dd=e.target.checked; if(state.mode==="day") renderDay(); };
+      document.getElementById("ddToggle").onchange=(e)=>{ state.dd=e.target.checked; if(routePending)buildDay();else if(state.mode==="day")renderDay(); };
       document.getElementById("stopsInput").onchange=(e)=>{ state.suggestN=Math.min(6,Math.max(2,parseInt(e.target.value||"3",10))); if(state.mode==="choose") renderPanel(); };
       const moreToggle=document.getElementById("moreToggle");
       if(moreToggle) moreToggle.onclick=()=>{ const c=document.getElementById("controls"); const open=c.classList.toggle("hide-adv")===false; moreToggle.setAttribute("aria-expanded", open?"true":"false"); moreToggle.textContent = open?"Fewer filters":"More filters"; };
@@ -770,10 +803,16 @@ export default function Planner({
         if(t.id==="buildBtn2") return buildDay();
         if(t.id==="suggestBtn") return suggest();
         if(t.id==="sightBtn") return addSightAlongWay();
-        if(t.id==="backBtn"){ state.mode="choose"; renderPanel(); drawMap(); return; }
+        if(t.id==="backBtn"){ routeGeneration++;routePending=false;state.mode="choose"; renderPanel(); drawMap(); return; }
         if(t.id==="sharePlanBtn") return shareExactWinePlan();
       if(t.id==="savePlanBtn") return saveCurrentWinePlan();
       if(t.id==="shareBtn") return copyShare();
+      };
+      plan.onkeydown=e=>{
+        if(e.target.matches(".cand")&&["Enter"," "].includes(e.key)){
+          e.preventDefault();const id=e.target.dataset.toggle;toggleSelect(id);
+          plan.querySelector('.cand[data-toggle="'+id+'"]')?.focus({preventScroll:true});
+        }
       };
       plan.onmouseover=(e)=>{ const r=e.target.closest("[data-toggle],[data-row],[data-locate]"); if(!r) return; emphasize(r.dataset.toggle||r.dataset.row||r.dataset.locate,true); };
       plan.onmouseout=(e)=>{ const r=e.target.closest("[data-toggle],[data-row],[data-locate]"); if(!r) return; emphasize(r.dataset.toggle||r.dataset.row||r.dataset.locate,false); };
@@ -801,6 +840,51 @@ export default function Planner({
     }
 
     buildChips(); syncControlsFromState(); wireEvents(); initMap(); renderPanel(); renderMyWineDay();
+    if(onReady){
+      const resize=new ResizeObserver(()=>map?.invalidateSize({pan:false}));
+      resize.observe(document.getElementById("map"));
+      map.once("unload",()=>resize.disconnect());
+      const suggested = L.layerGroup().addTo(map);
+      const clearPair = () => suggested.clearLayers();
+      map.on("click dragstart",clearPair);
+      const shell = document.getElementById("map").closest(".atlas");
+      const onEdit = e => {if(!e.target.closest("#ideas"))clearPair();};
+      shell.addEventListener("click",onEdit,true);
+      map.once("unload",()=>shell.removeEventListener("click",onEdit,true));
+      onReady({
+        custom({date,start,doneBy,origin}) {
+          if(state.selected.length || state.mode==="day")return;
+          Object.assign(state,{date,start,doneBy,origin});
+          clearPair();syncControlsFromState();renderPanel();drawMap();
+        },
+        highlight(ids) {
+          clearPair();
+          if(state.mode!=="choose" || state.selected.length)return;
+          for (const v of ids.map(byId).filter(Boolean)) {
+            L.circleMarker([v.lat,v.lng],{interactive:false,radius:14,weight:3,color:"#943248",fillColor:"#f5b356",fillOpacity:0.35}).addTo(suggested);
+          }
+        },
+        shared:Boolean(initialSharedPlan),
+        locatePair(ids,loop=false) {
+          const points=ids.map(byId).filter(Boolean).map(v=>[v.lat,v.lng]);
+          if(loop){
+            points.push([originPt().lat,originPt().lng]);
+            if(state.scheduled?.geometry)points.push(...state.scheduled.geometry);
+          }
+          if(points.length)map.fitBounds(points,{maxZoom:12,padding:[44,44],animate:false});
+        },
+        async take(plan,build) {
+          clearPair();
+          if(!applyWinePlan({...plan,dd:state.dd}))return;
+          syncControlsFromState();renderPanel();drawMap();
+          if(build)await buildDay("manual");
+          const scheduled=state.scheduled?.fits?.map(x=>x.id);
+          if(scheduled?.length)this.locatePair(scheduled,true);
+          else if(!build)this.locatePair(state.selected);
+          document.getElementById("plan").scrollTop=0;
+        },
+      });
+    }
     trackWineEvent("wine_map_loaded", {
       context: analyticsContext,
       area: state.area,
@@ -816,12 +900,12 @@ export default function Planner({
       });
       buildDay();
     }
-    return () => { if (map) { map.remove(); map = null; } };
+    return () => { routeGeneration++; if (map) { map.remove(); map = null; } };
   }, []);
 
   return (
     <>
-      <header className={embedded ? "planner-head embedded" : "planner-head"}>
+      {!onReady && <header className={embedded ? "planner-head embedded" : "planner-head"}>
         <h2>{title}</h2>
         <p>{description}</p>
         {!embedded && (
@@ -832,7 +916,7 @@ export default function Planner({
             <em>Real-road routing · posted hours · no account</em>
           </div>
         )}
-      </header>
+      </header>}
       <section id="myWineDayShell" className="my-wine-day-shell" hidden aria-label="My Wine Day">
         <div className="my-wine-day-bar">
           <button type="button" id="resumeWineBtn" className="my-wine-resume" hidden>Resume last wine day</button>
@@ -855,10 +939,10 @@ export default function Planner({
         <div className="grp check adv"><label><input type="checkbox" id="ddToggle" /> I have a designated driver</label></div>
         <button type="button" id="moreToggle" className="more-toggle" aria-expanded="false">More filters</button>
       </section>
-      <main id="main">
-        <div id="map"></div>
+      <div id="main">
+        {onReady?<div className="atlas-map"><div id="map" aria-label="Interactive tasting and sightseeing map"></div><p id="tileWarning" hidden role="status">Road map unavailable. Showing approximate shorelines. <a href="#plan">Use the stop list</a></p></div>:<div id="map" aria-label="Interactive tasting and sightseeing map"></div>}
         <aside id="plan"></aside>
-      </main>
+      </div>
     </>
   );
 }

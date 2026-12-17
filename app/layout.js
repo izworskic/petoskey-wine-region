@@ -1,6 +1,7 @@
 import "./globals.css";
 import "./wine-v5.css";
 import "./wine-network-footer.css";
+import "./atlas.css";
 import WineNetworkFooter from "@/components/WineNetworkFooter";
 
 export const metadata = {
